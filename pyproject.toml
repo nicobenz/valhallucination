@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-loki = "valhallucination:main"            # short name: god of lies, fits a model that hallucinates sagas
+valhal = "valhallucination:main"          # short name: Danish/Norwegian for Valhalla
 valhallucination = "valhallucination:main"
 
 [build-system]

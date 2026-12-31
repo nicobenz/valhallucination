@@ -8,7 +8,7 @@ def main() -> None:
 
     names = [s.name for s in pipeline.STAGES]
     parser = argparse.ArgumentParser(
-        prog="loki", description="Valhallucination training pipeline. Loki, god of lies, runs it."
+        prog="valhal", description="Valhallucination training pipeline."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
