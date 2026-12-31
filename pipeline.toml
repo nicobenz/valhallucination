@@ -16,8 +16,10 @@ dpo_adapter = "checkpoints/dpo"
 final_eval = "eval/final.jsonl"
 
 [model]
-base = ""        # Gemma 4 base checkpoint, chosen in #2
-instruct = ""    # Gemma 4 instruct checkpoint, chosen in #2
+# Gemma 4 E4B (8.0B parameters, 2.8B of them per-layer embeddings), chosen in #2.
+# Why this size, and the others: README "Model". Download: scripts/download_models.py
+base = "google/gemma-4-E4B"
+instruct = "google/gemma-4-E4B-it"
 load_in_4bit = true
 
 [stage1]

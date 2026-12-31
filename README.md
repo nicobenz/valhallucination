@@ -60,6 +60,27 @@ To add a stage's code, create `src/valhallucination/stages/<stage>.py` with a `r
 
 ---
 
+## Model
+
+[Gemma 4 E4B](https://huggingface.co/google/gemma-4-E4B): `google/gemma-4-E4B` for continued pretraining, `google/gemma-4-E4B-it` for comparison and as a fallback starting point. Both are Apache 2.0 and not gated, so there is no license to accept and no login. E4B has 8.0B parameters, hence Valhallucination-**8B**.
+
+```bash
+uv run scripts/download_models.py          # ~15 GiB each, into the Hugging Face cache
+uv run scripts/download_models.py --vram   # also load each in 4-bit and print peak VRAM
+```
+
+Why E4B: stage 1 trains the embeddings (`train_embeddings` in `pipeline.toml`), and every Gemma 4 size has a 262k-token vocabulary, so the embedding matrix alone is large. Its weights, gradients and Adam state are kept in full precision, which costs about 16 bytes per parameter, on top of the 4-bit model. E4B is the largest size where that might still fit; 12B would need the whole card for its embeddings alone.
+
+| Size     | Params | Embedding matrix | Trained embeddings ≈ | Fits 16 GB with QLoRA?                                  |
+| -------- | ------ | ---------------- | -------------------- | ------------------------------------------------------- |
+| E2B      | 5.1B   | 0.40B            | 6 GB                 | yes, easily; fallback if E4B is too tight               |
+| **E4B**  | 8.0B   | 0.67B            | 11 GB                | **tight: measure in the smoke test (see below)**        |
+| 12B      | 12.0B  | 1.0B             | 16 GB                | only without training the embeddings                    |
+| 26B-A4B  | 25.8B  | 0.74B            | 12 GB                | no: ~14 GB for the 4-bit weights alone (MoE)            |
+| 31B      | 31.3B  | 1.4B             | 23 GB                | no                                                      |
+
+These are estimates from the model configs, not measurements. E4B also has per-layer embeddings (2.8B parameters, ~5.6 GB in bf16) that 4-bit loading does not quantize, so loading it may take ~9 GB rather than the ~3 GB its 4B effective size suggests. Add trained embeddings on top and full-precision Adam does not fit; 8-bit Adam (~7 GB for the embeddings) might, barely. `--vram` prints the real loading number, and the stage 1 smoke test (#9) records training VRAM. If it doesn't fit, in this order: use 8-bit Adam, keep the per-layer embeddings on the CPU, train `embed_tokens` only for a short warm-up, or drop to E2B. The embeddings are tied (`embed_tokens` is `lm_head`), so train them once, not as two copies.
+
 ## Output modes
 
 | Mode                 | What it does                                                             |
@@ -153,7 +174,7 @@ Goal: run the whole pipeline once on a small dataset (~50–100k words), then sc
 - [ ] Set up Python env and GPU drivers: `nvidia-smi` shows the RTX 5060 Ti with 16 GB (RTX 50 cards need a recent PyTorch build with CUDA 12.8+)
 - [ ] Install Unsloth, TRL, PEFT: `import unsloth` works and loads a 4-bit model
 - [x] Create project folders: `data/raw`, `data/clean`, `scripts`, `checkpoints`, `eval`
-- [ ] Download Gemma 4 base + instruct: accept the license; pick a size that fits 16 GB with QLoRA
+- [ ] Download Gemma 4 base + instruct: `uv run scripts/download_models.py --vram` (size picked: E4B, see [Model](#model))
 
 ### 1 · Baseline
 
