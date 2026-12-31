@@ -112,7 +112,7 @@ Goal: run the whole pipeline once on a small dataset (~50–100k words), then sc
 
 - [ ] Set up Python env and GPU drivers: `nvidia-smi` shows the RTX 5060 Ti with 16 GB (RTX 50 cards need a recent PyTorch build with CUDA 12.8+)
 - [ ] Install Unsloth, TRL, PEFT: `import unsloth` works and loads a 4-bit model
-- [ ] Create project folders: `data/raw`, `data/clean`, `scripts`, `checkpoints`, `eval`
+- [x] Create project folders: `data/raw`, `data/clean`, `scripts`, `checkpoints`, `eval`
 - [ ] Download Gemma 4 base + instruct: accept the license; pick a size that fits 16 GB with QLoRA
 
 ### 1 · Baseline
