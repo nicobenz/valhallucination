@@ -11,3 +11,10 @@ wheels/
 
 # creds
 .env
+
+# LoRA adapters and training checkpoints (large)
+checkpoints/*
+!checkpoints/.gitkeep
+
+# Pipeline completion stamps
+.pipeline/

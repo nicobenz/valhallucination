@@ -1,0 +1,27 @@
+# Settings for the training pipeline: `uv run valhal run`.
+# Paths are relative to this file.
+
+[paths]
+raw = "data/raw"                          # fetch output (#4)
+clean_texts = "data/clean/texts"          # clean output (#5)
+stage1 = "data/clean/stage1.jsonl"        # chunk output (#6)
+stage1_eval = "data/clean/stage1_eval.jsonl"
+stage2 = "data/clean/stage2.jsonl"        # curated Q&A pairs (#10, #11)
+dpo = "data/clean/dpo.jsonl"              # curated preference pairs (#13)
+prompts = "eval/prompts.jsonl"            # test prompts (#3)
+baseline = "eval/baseline.jsonl"
+stage1_adapter = "checkpoints/stage1"
+sft_adapter = "checkpoints/sft"
+dpo_adapter = "checkpoints/dpo"
+final_eval = "eval/final.jsonl"
+
+[model]
+base = ""        # Gemma 4 base checkpoint, chosen in #2
+instruct = ""    # Gemma 4 instruct checkpoint, chosen in #2
+load_in_4bit = true
+
+[stage1]
+lora_r = 16
+max_seq_length = 1024
+packing = true
+train_embeddings = true   # embed_tokens + lm_head
