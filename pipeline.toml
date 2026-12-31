@@ -1,4 +1,4 @@
-# Settings for the training pipeline: `uv run valhallucination run`.
+# Settings for the training pipeline: `uv run loki run`.
 # Paths are relative to this file.
 
 [paths]

@@ -7,7 +7,9 @@ def main() -> None:
     from valhallucination import pipeline
 
     names = [s.name for s in pipeline.STAGES]
-    parser = argparse.ArgumentParser(prog="valhallucination")
+    parser = argparse.ArgumentParser(
+        prog="loki", description="Valhallucination training pipeline. Loki, god of lies, runs it."
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="run the training pipeline, skipping up-to-date stages")
